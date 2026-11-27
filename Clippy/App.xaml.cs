@@ -36,6 +36,8 @@ namespace Clippy
 	{
 		private const string MutexID = "Clippy2025Mutex";
 		private static Mutex? SingleInstanceMutex;
+		private const string ShowSignalID = "Clippy2025ShowSignal";
+		private static EventWaitHandle? ShowSignal;
 
 		/// <summary>
 		/// Gets the current <see cref="App"/> instance in use
@@ -58,22 +60,59 @@ namespace Clippy
             UnhandledException += OnUnhandledException;
             TaskScheduler.UnobservedTaskException += OnUnobservedException;
             AppDomain.CurrentDomain.FirstChanceException += CurrentDomain_FirstChanceException;
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("AppDomain.UnhandledException", e.ExceptionObject as Exception);
 
 			CheckSingleInstance();
+			Log("Clippy started (build fix22)", null);
 		}
 
 		private void CheckSingleInstance()
 		{
 			bool isNewInstance;
 			SingleInstanceMutex = new Mutex(true, MutexID, out isNewInstance);
+			ShowSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalID);
 			if (!isNewInstance)
+			{
+				// Clippy is already running (possibly hidden): ask that copy to show itself, then quit.
+				Log("Another Clippy instance is already running, asking it to show itself and exiting.", null);
+				try { ShowSignal.Set(); } catch { }
 				System.Environment.Exit(0);
+			}
+
+			// First instance: wait in the background for "show yourself" requests from later launches.
+			var listener = new Thread(() =>
+			{
+				while (true)
+				{
+					ShowSignal.WaitOne();
+					try
+					{
+						var window = m_window;
+						window?.DispatcherQueue.TryEnqueue(() =>
+						{
+							window.Show();
+							window.SetForegroundWindow();
+							window.BringToFront();
+						});
+					}
+					catch (Exception ex)
+					{
+						Log("Show request failed", ex);
+					}
+				}
+			})
+			{
+				IsBackground = true,
+				Name = "ClippyShowSignalListener"
+			};
+			listener.Start();
 		}
 
 		private static IServiceProvider ConfigureServices()
         {
             var services = new ServiceCollection();
 
+            services.AddSingleton<SearxngSearchService>();
             services.AddSingleton<OllamaChatService>();
             services.AddSingleton<IChatService>(sp => sp.GetRequiredService<OllamaChatService>());
             services.AddSingleton<IKeyService, KeyService>();
@@ -90,11 +129,10 @@ namespace Clippy
         /// <param name="args">Details about the launch request and process.</param>
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
-			if (AppInstance.GetActivatedEventArgs().Kind != ActivationKind.StartupTask)
-			{
-               ShowClippy();
-			}
-
+            // Always create the window. Upstream skipped it when Windows started Clippy at sign-in, which
+            // left an invisible copy running (no window, no Win+Shift+C hook) that made every later launch
+            // quietly exit because of the single-instance check.
+            ShowClippy();
         }
 
         public void ShowClippy()
@@ -117,9 +155,34 @@ namespace Clippy
 
 		private Window s_window;
 
-		private static void OnUnobservedException(object? sender, UnobservedTaskExceptionEventArgs e) => e.SetObserved();
+		private static void OnUnobservedException(object? sender, UnobservedTaskExceptionEventArgs e)
+		{
+			Log("UnobservedTaskException", e.Exception);
+			e.SetObserved();
+		}
 
-        private static void OnUnhandledException(object? sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e) => e.Handled = true;
+        // Upstream swallows every unhandled exception silently. It still does (the app keeps running),
+        // but the error is now written to clippy-errors.log in the app's LocalState folder.
+        private static void OnUnhandledException(object? sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
+        {
+            Log("UnhandledException", e.Exception);
+            e.Handled = true;
+        }
+
+        public static void Log(string message, Exception? exception)
+        {
+            try
+            {
+                var path = System.IO.Path.Combine(global::Windows.Storage.ApplicationData.Current.LocalFolder.Path, "clippy-errors.log");
+                if (System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length > 200_000)
+                    System.IO.File.Delete(path); // keep the log small: start over when it gets big
+                System.IO.File.AppendAllText(path, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n{exception}\n\n");
+            }
+            catch
+            {
+                // logging must never be the thing that crashes the app
+            }
+        }
 
         private void CurrentDomain_FirstChanceException(object? sender, FirstChanceExceptionEventArgs e)
         {

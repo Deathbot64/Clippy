@@ -64,7 +64,7 @@
                 </ListView.ItemContainerTransitions>
             </ListView>
             <Grid Grid.Row="1" Margin="0, -16, 0, 0">
-                <ToggleButton IsChecked="{x:Bind Clippy.IsClippyEnabled, Mode=TwoWay}" Style="{ThemeResource ClippyToggleButton}" Padding="0" HorizontalAlignment="Right" Checked="Clippy_Checked" Unchecked="Clippy_Unchecked">
+                <ToggleButton x:Name="ClippyButton" IsChecked="{x:Bind Clippy.IsClippyEnabled, Mode=TwoWay}" Style="{ThemeResource ClippyToggleButton}" Padding="0" HorizontalAlignment="Right" Checked="Clippy_Checked" Unchecked="Clippy_Unchecked" PointerMoved="ClippyButton_PointerMoved">
                     <ToggleButton.ContextFlyout>
                         <MenuFlyout x:Name="Flyout" Placement="Bottom" ShouldConstrainToRootBounds="False">
                             <MenuFlyout.SystemBackdrop>
@@ -92,6 +92,21 @@
                                     <icons:FluentIconElement Symbol="EyeHide20"/>
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Move to next monitor" Click="NextMonitor_Click">
+                                <MenuFlyoutItem.Icon>
+                                    <icons:FluentIconElement Symbol="ArrowMove20"/>
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="Reset position" Click="ResetPosition_Click">
+                                <MenuFlyoutItem.Icon>
+                                    <icons:FluentIconElement Symbol="ArrowUndo20"/>
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <ToggleMenuFlyoutItem Text="Web search" IsChecked="{x:Bind Settings.WebSearchEnabled, Mode=TwoWay}">
+                                <ToggleMenuFlyoutItem.Icon>
+                                    <icons:FluentIconElement Symbol="Search20"/>
+                                </ToggleMenuFlyoutItem.Icon>
+                            </ToggleMenuFlyoutItem>
                             <MenuFlyoutItem Text="Settings" Click="Settings_Click">
                                 <MenuFlyoutItem.Icon>
                                     <icons:FluentIconElement Symbol="Settings20"/>

@@ -6,15 +6,21 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
     xmlns:ToolkitControls="using:CommunityToolkit.WinUI.UI.Controls" 
-    xmlns:labs="using:CommunityToolkit.Labs.WinUI"
     mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <!-- Pulses the loading placeholder while waiting for the first token -->
+        <Storyboard x:Name="PulseStoryboard" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="Shimmer" Storyboard.TargetProperty="Opacity" From="0.4" To="1" Duration="0:0:0.9"/>
+        </Storyboard>
+    </UserControl.Resources>
 
     <Grid>
         <ToolkitControls:MarkdownTextBlock x:Name="MarkdownBlock" LinkClicked="MarkdownTextBlock_LinkClicked" Text="{x:Bind Text, Mode=OneWay}" Background="Transparent" Width="290" IsTextSelectionEnabled="True" TextWrapping="WrapWholeWords"/>
         <StackPanel x:Name="Shimmer" Spacing="10" Margin="0, 6, 4, 6">
-            <labs:Shimmer Width="284" Height="10"/>
-            <labs:Shimmer Width="284" Height="10"/>
-            <labs:Shimmer Width="244" Height="10" HorizontalAlignment="Left"/>
+            <Border Width="284" Height="10" CornerRadius="5" Opacity="0.3" Background="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <Border Width="284" Height="10" CornerRadius="5" Opacity="0.3" Background="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <Border Width="244" Height="10" CornerRadius="5" Opacity="0.3" Background="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Left"/>
         </StackPanel>
     </Grid>
 </UserControl>

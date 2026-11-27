@@ -30,11 +30,13 @@ namespace Clippy.Core.Services
 
 		private readonly ISettingsService settings;
 		private readonly IKeyService keys;
+		private readonly SearxngSearchService search;
 
-		public OllamaChatService(ISettingsService settings, IKeyService keys)
+		public OllamaChatService(ISettingsService settings, IKeyService keys, SearxngSearchService search)
 		{
 			this.settings = settings;
 			this.keys = keys;
+			this.search = search;
 		}
 
 		/// <summary>Configured server address, falling back to the local default.</summary>
@@ -57,17 +59,24 @@ namespace Clippy.Core.Services
 			IEnumerable<IMessage> Messages,
 			[EnumeratorCancellation] CancellationToken cancellationToken = default)
 		{
-			var payload = JsonSerializer.Serialize(new
+			// The view model appends an empty assistant placeholder before streaming starts;
+			// Ollama should never see it, so anything blank is dropped.
+			var chat = Messages
+				.Where(m => !string.IsNullOrWhiteSpace(m.MessageText))
+				.Select(m => new Dictionary<string, string> { ["role"] = ToOllamaRole(m.Role), ["content"] = m.MessageText })
+				.ToList();
+
+			// Optional web search: append fresh SearXNG results to the latest user message.
+			// This only changes the request; the saved chat history keeps the original text.
+			var lastUser = chat.FindLastIndex(m => m["role"] == "user");
+			if (lastUser >= 0)
 			{
-				model = Model,
-				stream = true,
-				// The view model appends an empty assistant placeholder before streaming starts;
-				// Ollama should never see it, so anything blank is dropped.
-				messages = Messages
-					.Where(m => !string.IsNullOrWhiteSpace(m.MessageText))
-					.Select(m => new { role = ToOllamaRole(m.Role), content = m.MessageText })
-					.ToList(),
-			});
+				var searchContext = await BuildSearchContextAsync(chat[lastUser]["content"], cancellationToken).ConfigureAwait(false);
+				if (searchContext != null)
+					chat[lastUser]["content"] += searchContext;
+			}
+
+			var payload = JsonSerializer.Serialize(new { model = Model, stream = true, messages = chat });
 
 			using var response = await PostAsync("api/chat", payload, cancellationToken).ConfigureAwait(false);
 
@@ -123,6 +132,32 @@ namespace Clippy.Core.Services
 				string.Equals(n, model + ":latest", StringComparison.OrdinalIgnoreCase));
 
 		// ---------------------------------------------------------------------------------------
+
+		private async Task<string?> BuildSearchContextAsync(string question, CancellationToken cancellationToken)
+		{
+			if (!search.IsEnabled)
+				return null;
+
+			var query = SearxngSearchService.ToQuery(question);
+			if (query is null)
+				return null;
+
+			try
+			{
+				var results = await search.SearchAsync(query, cancellationToken).ConfigureAwait(false);
+				return SearxngSearchService.FormatForPrompt(results);
+			}
+			catch (Exception) when (cancellationToken.IsCancellationRequested)
+			{
+				throw new TaskCanceledException();
+			}
+			catch (Exception e)
+			{
+				// A broken search must not break the chat. Tell the model, so it doesn't pretend it searched.
+				return "\n\n---\n(A web search was attempted for this message but failed: " + e.Message +
+					" Answer from your own knowledge and tell the user that live web results were unavailable.)";
+			}
+		}
 
 		private static string ToOllamaRole(Role role) => role switch
 		{

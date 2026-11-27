@@ -47,6 +47,7 @@ namespace Clippy.Controls
         public ShineUITextblock()
         {
             this.InitializeComponent();
+            Loaded += (s, e) => PulseStoryboard.Begin();
         }
 
         private async void MarkdownTextBlock_LinkClicked(object sender, LinkClickedEventArgs e) => await Launcher.LaunchUriAsync(new Uri(e.Link));

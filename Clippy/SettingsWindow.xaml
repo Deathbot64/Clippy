@@ -71,6 +71,26 @@
                             </StackPanel>
                         </settings:SettingsBlockControl.ExpandableContent>
                     </settings:SettingsBlockControl>
+                    <settings:SettingsBlockControl Title="Web search" Margin="2" Description="Let Clippy look things up on your SearXNG server before answering">
+                        <settings:SettingsBlockControl.Icon>
+                            <icons:FluentIconElement VerticalAlignment="Center" Symbol="GlobeSearch24"/>
+                        </settings:SettingsBlockControl.Icon>
+                        <ToggleSwitch IsOn="{x:Bind Settings.WebSearchEnabled, Mode=TwoWay}" Style="{ThemeResource GlowSwitch}" OnContent="On" OffContent="Off" HorizontalAlignment="Right"/>
+                    </settings:SettingsBlockControl>
+                    <settings:SettingsBlockControl Title="SearXNG server" Margin="2" Description="Address of your self-hosted SearXNG instance">
+                        <settings:SettingsBlockControl.Icon>
+                            <icons:FluentIconElement VerticalAlignment="Center" Symbol="Search24"/>
+                        </settings:SettingsBlockControl.Icon>
+                        <settings:SettingsBlockControl.ExpandableContent>
+                            <StackPanel Padding="24, 0, 24, 12" Spacing="8">
+                                <TextBlock Opacity="0.7" TextWrapping="WrapWholeWords">Server address (e.g. http://192.168.1.50:8888)</TextBlock>
+                                <TextBox Text="{x:Bind Settings.SearxngUrl, Mode=TwoWay}" Style="{ThemeResource GlowTextBox}" PlaceholderText="http://localhost:8888" Width="340" HorizontalAlignment="Left"/>
+                                <TextBlock Opacity="0.7" TextWrapping="WrapWholeWords" Margin="0, 8, 0, 0">SearXNG only answers programs once "json" is listed under search, formats in its settings.yml (otherwise it returns HTTP 403).</TextBlock>
+                                <Button Click="TestSearch_Click" Width="150" Margin="0, 8, 0, 0" Style="{ThemeResource ToolbarButton}" BorderThickness="1" BorderBrush="{ThemeResource MicaBorderBrush}">Test search</Button>
+                                <TextBlock x:Name="SearchStatusText" Text="" TextWrapping="WrapWholeWords"/>
+                            </StackPanel>
+                        </settings:SettingsBlockControl.ExpandableContent>
+                    </settings:SettingsBlockControl>
                     <TextBlock FontSize="14" FontWeight="SemiBold" Margin="4, 28, 4, 2">Clippy Options</TextBlock>
                    <!-- <settings:SettingsBlockControl Title="Maximum tokens" Margin="2" Description="Maximum amount of tokens to use for Clippy input + output per prompt. (1 token = 2-3 words)">
                         <settings:SettingsBlockControl.Icon>
@@ -85,6 +105,12 @@
                         <ToggleSwitch IsOn="{x:Bind Settings.KeyboardEnabled, Mode=TwoWay}" Style="{ThemeResource GlowSwitch}" OnContent="Win + Shift + C" HorizontalAlignment="Right" OffContent="Off"/>
                     </settings:SettingsBlockControl>
                     <TextBlock FontSize="14" FontWeight="SemiBold" Margin="4, 28, 4, 2">Personalisation Options</TextBlock>
+                    <settings:SettingsBlockControl Title="Display" Margin="2" Description="Which monitor Clippy appears on">
+                        <settings:SettingsBlockControl.Icon>
+                            <icons:FluentIconElement VerticalAlignment="Center" Symbol="Desktop24"/>
+                        </settings:SettingsBlockControl.Icon>
+                        <ComboBox x:Name="MonitorCombo" Width="280" HorizontalAlignment="Right" SelectionChanged="MonitorCombo_SelectionChanged"/>
+                    </settings:SettingsBlockControl>
                     <settings:SettingsBlockControl Title="Autopin Clippy" Margin="2" Description="Always pin Clippy to the top of the screen on startup">
                         <settings:SettingsBlockControl.Icon>
                             <icons:FluentIconElement VerticalAlignment="Center" Symbol="Pin24"/>
@@ -108,7 +134,7 @@
                         <settings:SettingsBlockControl.Icon>
                             <icons:FluentIconElement VerticalAlignment="Center" Symbol="Apps24"/>
                         </settings:SettingsBlockControl.Icon>
-                        <ToggleSwitch IsOn="{x:Bind Settings.TrayClippy, Mode=TwoWay}" IsEnabled="False" Style="{ThemeResource GlowSwitch}" OnContent="On" HorizontalAlignment="Right" OffContent="Off"/>
+                        <ToggleSwitch IsOn="{x:Bind Settings.TrayClippy, Mode=TwoWay}" Style="{ThemeResource GlowSwitch}" OnContent="On" HorizontalAlignment="Right" OffContent="Off"/>
                     </settings:SettingsBlockControl>
                     <TextBlock FontSize="14" FontWeight="SemiBold" Margin="4, 28, 4, 2">Information</TextBlock>
                     <settings:SettingsBlockControl Title="Rate the app!" Margin="2" Description="Help support us by rating the app!">

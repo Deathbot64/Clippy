@@ -37,6 +37,7 @@ namespace Clippy
     {
         private SettingsService Settings = (SettingsService)App.Current.Services.GetService<ISettingsService>();
         private OllamaChatService Ollama = App.Current.Services.GetRequiredService<OllamaChatService>();
+        private SearxngSearchService Search = App.Current.Services.GetRequiredService<SearxngSearchService>();
 
         public SettingsWindow()
         {
@@ -44,6 +45,7 @@ namespace Clippy
             this.ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 			SetupStartup();
+			SetupMonitors();
 		}
 
 		private async void SetupStartup()
@@ -51,6 +53,46 @@ namespace Clippy
 			var startup = await StartupTask.GetAsync("ClippyStartupTaskId");
 			UpdateToggleState(startup.State);
 		}
+		private bool populatingMonitors;
+
+		private void SetupMonitors()
+		{
+			var areas = Microsoft.UI.Windowing.DisplayArea.FindAll();
+			populatingMonitors = true;
+			MonitorCombo.Items.Clear();
+			int primary = 0;
+			for (int i = 0; i < areas.Count; i++)
+			{
+				var size = areas[i].OuterBounds;
+				if (areas[i].IsPrimary) primary = i;
+				MonitorCombo.Items.Add($"Display {i + 1}{(areas[i].IsPrimary ? " (primary)" : "")} - {size.Width} x {size.Height}");
+			}
+			MonitorCombo.SelectedIndex = (Settings.MonitorIndex >= 0 && Settings.MonitorIndex < areas.Count) ? Settings.MonitorIndex : primary;
+			populatingMonitors = false;
+		}
+
+		private void MonitorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+		{
+			if (populatingMonitors || MonitorCombo.SelectedIndex < 0) return;
+			Settings.MonitorIndex = MonitorCombo.SelectedIndex;
+		}
+
+		private async void TestSearch_Click(object sender, RoutedEventArgs e)
+		{
+			SearchStatusText.Text = "Searching...";
+			try
+			{
+				var results = await Search.SearchAsync("clippy");
+				SearchStatusText.Text = results.Count == 0
+					? "Connected, but the search returned no results."
+					: $"Works! Got {results.Count} results. Top: {results[0].Title} ({results[0].Url})";
+			}
+			catch (Exception ex)
+			{
+				SearchStatusText.Text = ex.Message;
+			}
+		}
+
 		private async void TestOllama_Click(object sender, RoutedEventArgs e)
 		{
 			OllamaStatusText.Text = "Connecting...";

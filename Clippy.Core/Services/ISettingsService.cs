@@ -13,5 +13,8 @@ namespace Clippy.Core.Services
         public int Tokens { get; set; }
         public string OllamaEndpoint { get; set; }
         public string OllamaModel { get; set; }
+        public int MonitorIndex { get; set; }
+        public bool WebSearchEnabled { get; set; }
+        public string SearxngUrl { get; set; }
     }
 }
