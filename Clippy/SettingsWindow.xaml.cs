@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Diagnostics.Tracing;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Windows.ApplicationModel.Core;
 using Windows.Foundation;
@@ -35,6 +36,7 @@ namespace Clippy
     public sealed partial class SettingsWindow : WindowEx
     {
         private SettingsService Settings = (SettingsService)App.Current.Services.GetService<ISettingsService>();
+        private OllamaChatService Ollama = App.Current.Services.GetRequiredService<OllamaChatService>();
 
         public SettingsWindow()
         {
@@ -49,6 +51,31 @@ namespace Clippy
 			var startup = await StartupTask.GetAsync("ClippyStartupTaskId");
 			UpdateToggleState(startup.State);
 		}
+		private async void TestOllama_Click(object sender, RoutedEventArgs e)
+		{
+			OllamaStatusText.Text = "Connecting...";
+			try
+			{
+				using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+				var installed = await Ollama.ListModelsAsync(cts.Token);
+
+				if (installed.Count == 0)
+					OllamaStatusText.Text = $"Connected to {Ollama.Endpoint}, but no models are installed. Try: ollama pull {Ollama.Model}";
+				else if (!OllamaChatService.IsInstalled(installed, Ollama.Model))
+					OllamaStatusText.Text = $"Connected, but \"{Ollama.Model}\" isn't installed on that server. Installed: {string.Join(", ", installed)}";
+				else
+					OllamaStatusText.Text = $"Connected! \"{Ollama.Model}\" is ready. Installed: {string.Join(", ", installed)}";
+			}
+			catch (OperationCanceledException)
+			{
+				OllamaStatusText.Text = $"No answer from {Ollama.Endpoint} after 8 seconds. Check the address, firewall and that Ollama is listening on the network.";
+			}
+			catch (Exception ex)
+			{
+				OllamaStatusText.Text = ex.Message;
+			}
+		}
+
 		private async void Star_Click(object sender, RoutedEventArgs e) => await Launcher.LaunchUriAsync(new Uri("ms-windows-store://review/?ProductId=9NWK37S35V5T"));
 
 		private async void Hub_Click(object sender, RoutedEventArgs e) => await Launcher.LaunchUriAsync(new Uri("https://discord.gg/3WYcKat"));

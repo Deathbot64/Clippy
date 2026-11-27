@@ -9,12 +9,12 @@
   IgnorableNamespaces="uap rescap mp">
 
   <Identity
-    Name="2505FireCubeStudios.Clippy11"
+    Name="Clippy.OllamaFork"
     Publisher="CN=3C7C8FC9-7104-4B33-8730-EE1E929D5D3B"
     Version="1.1.10.0" />
 
   <Properties>
-    <DisplayName>Paperclip by FireCube</DisplayName>
+    <DisplayName>Clippy (Ollama fork)</DisplayName>
     <PublisherDisplayName>FireCubeStudios</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -41,7 +41,7 @@
         </uap5:Extension>
       </Extensions>
       <uap:VisualElements
-        DisplayName="Paperclip by FireCube"
+        DisplayName="Clippy (Ollama fork)"
         Description="Clippy"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"

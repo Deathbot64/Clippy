@@ -22,7 +22,6 @@ using Clippy.Services;
 using System.Threading.Tasks;
 using System.Runtime.ExceptionServices;
 using WinUIEx;
-using Clippy.Tray;
 using System.Threading;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -75,7 +74,8 @@ namespace Clippy
         {
             var services = new ServiceCollection();
 
-            services.AddSingleton<IChatService, ChatService>();
+            services.AddSingleton<OllamaChatService>();
+            services.AddSingleton<IChatService>(sp => sp.GetRequiredService<OllamaChatService>());
             services.AddSingleton<IKeyService, KeyService>();
             services.AddSingleton<ISettingsService, SettingsService>();
             services.AddSingleton<ClippyViewModel>();
@@ -95,7 +95,6 @@ namespace Clippy
                ShowClippy();
 			}
 
-            TrayWindow = new TrayFlyoutWindow();
         }
 
         public void ShowClippy()
@@ -117,8 +116,6 @@ namespace Clippy
         private MainWindow m_window;
 
 		private Window s_window;
-
-        private TrayFlyoutWindow TrayWindow;
 
 		private static void OnUnobservedException(object? sender, UnobservedTaskExceptionEventArgs e) => e.SetObserved();
 

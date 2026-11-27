@@ -35,18 +35,10 @@ namespace Clippy.Controls
 
         private void AddApi()
         {
-            if (string.IsNullOrEmpty(KeyBox.Password))
-            {
-                Reject();
-                return;
-            }
             try
             {
-               /* OpenAIService AI = new OpenAIService(new OpenAiOptions()
-                {
-                    ApiKey = KeyBox.Password
-                });*/
-                Keys.SetKey(KeyBox.Password);
+                Keys.SetKey(KeyBox.Password); // empty clears the stored token
+                Accept();
             }
             catch
             {

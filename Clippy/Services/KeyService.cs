@@ -11,8 +11,10 @@ namespace Clippy.Services
 {
     public class KeyService : IKeyService
     {
-        private const string Name = "Key";
-        private const string Resource = "R";
+        // Optional bearer token for an Ollama server behind an authenticating reverse proxy.
+        // Deliberately a different vault entry than the original app's OpenAI key.
+        private const string Name = "Token";
+        private const string Resource = "OllamaBearerToken";
         private PasswordVault Vault = new PasswordVault();
 
         public string GetKey()
@@ -27,6 +29,13 @@ namespace Clippy.Services
             }
         }
 
-        public void SetKey(string key) => Vault.Add(new PasswordCredential(Resource, Name, key));
+        public void SetKey(string key)
+        {
+            try { Vault.Remove(Vault.Retrieve(Resource, Name)); }
+            catch { /* nothing stored yet */ }
+
+            if (!string.IsNullOrEmpty(key))
+                Vault.Add(new PasswordCredential(Resource, Name, key));
+        }
     }
 }

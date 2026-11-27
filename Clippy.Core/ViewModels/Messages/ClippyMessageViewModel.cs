@@ -19,7 +19,8 @@ namespace Clippy.Core.ViewModels.Messages
 
 		public void Exception(Exception exception)
 		{
-			// Show error UI
+			// Show the problem in the chat bubble (it is typed out like any other reply)
+			AddStreamText("Oops! I couldn't get an answer from Ollama.\n\n" + exception.Message);
 		}
 	}
 }

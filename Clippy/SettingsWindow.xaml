@@ -51,17 +51,26 @@
                         <TextBlock FontSize="24" FontWeight="SemiBold">Clippy by FireCube</TextBlock>
                         <TextBlock FontSize="20" Opacity="0.7" FontWeight="SemiBold" VerticalAlignment="Bottom"> - 1.0</TextBlock>
                     </StackPanel>
-                   <!-- <TextBlock FontSize="14" FontWeight="SemiBold" Margin="4, 4, 4, 2">API Key</TextBlock>
-                    <settings:SettingsBlockControl Title="OpenAI Api" Margin="2" Description="OpenAI API key for Clippy">
+                   <TextBlock FontSize="14" FontWeight="SemiBold" Margin="4, 4, 4, 2">Ollama Server</TextBlock>
+                    <settings:SettingsBlockControl Title="Ollama connection" Margin="2" Description="Your self-hosted Ollama server and the model Clippy should talk to">
                         <settings:SettingsBlockControl.Icon>
-                            <icons:FluentIconElement VerticalAlignment="Center" Symbol="Key24" Foreground="LightCoral"/>
+                            <icons:FluentIconElement VerticalAlignment="Center" Symbol="Globe24"/>
                         </settings:SettingsBlockControl.Icon>
                         <settings:SettingsBlockControl.ExpandableContent>
-                            <Grid Padding="24, 0, 24, 0">
-                                <controls:APIBox/>
-                            </Grid>
+                            <StackPanel Padding="24, 0, 24, 12" Spacing="8">
+                                <TextBlock Opacity="0.7" TextWrapping="WrapWholeWords">Server address (include the port, e.g. http://192.168.1.50:11434)</TextBlock>
+                                <TextBox Text="{x:Bind Settings.OllamaEndpoint, Mode=TwoWay}" Style="{ThemeResource GlowTextBox}" PlaceholderText="http://localhost:11434" Width="340" HorizontalAlignment="Left"/>
+                                <TextBlock Opacity="0.7" TextWrapping="WrapWholeWords" Margin="0, 8, 0, 0">Model name (as shown by "ollama list")</TextBlock>
+                                <TextBox Text="{x:Bind Settings.OllamaModel, Mode=TwoWay}" Style="{ThemeResource GlowTextBox}" PlaceholderText="llama3.2" Width="340" HorizontalAlignment="Left"/>
+                                <TextBlock Opacity="0.7" TextWrapping="WrapWholeWords" Margin="0, 8, 0, 0">Bearer token - only if your server sits behind an authenticating proxy. Use https:// if you set one, otherwise it is sent unencrypted.</TextBlock>
+                                <controls:APIBox HorizontalAlignment="Left"/>
+                                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0, 8, 0, 0">
+                                    <Button Click="TestOllama_Click" Width="150" Style="{ThemeResource ToolbarButton}" BorderThickness="1" BorderBrush="{ThemeResource MicaBorderBrush}">Test connection</Button>
+                                </StackPanel>
+                                <TextBlock x:Name="OllamaStatusText" Text="" TextWrapping="WrapWholeWords"/>
+                            </StackPanel>
                         </settings:SettingsBlockControl.ExpandableContent>
-                    </settings:SettingsBlockControl>-->
+                    </settings:SettingsBlockControl>
                     <TextBlock FontSize="14" FontWeight="SemiBold" Margin="4, 28, 4, 2">Clippy Options</TextBlock>
                    <!-- <settings:SettingsBlockControl Title="Maximum tokens" Margin="2" Description="Maximum amount of tokens to use for Clippy input + output per prompt. (1 token = 2-3 words)">
                         <settings:SettingsBlockControl.Icon>

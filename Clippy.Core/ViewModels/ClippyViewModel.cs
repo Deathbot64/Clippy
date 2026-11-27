@@ -72,7 +72,9 @@ namespace Clippy.Core.ViewModels
 					CurrentText = "";
 					await Task.Delay(300);
 
-					var messageVM = AddMessage(new Message(Role.Assistant, "")) as ClippyMessageViewModel;
+					var placeholder = new Message(Role.Assistant, "");
+					var messageVM = AddMessage(placeholder) as ClippyMessageViewModel;
+					bool failed = false;
 					UpdatedAt = DateTime.Now;
 					messageVM?.StartStreamText(cancellationToken);
 
@@ -87,10 +89,25 @@ namespace Clippy.Core.ViewModels
 					}
 					catch (Exception e)
 					{
+						failed = true;
 						messageVM?.Exception(e);
 					}
 
 					messageVM?.EndStreamText();
+
+					// MessageViewModel only updates its own text; without this the history keeps the empty
+					// placeholder and the model never sees its previous replies. Error text is not history.
+					if (!failed && messageVM != null && !string.IsNullOrEmpty(messageVM.MessageText))
+					{
+						for (int i = 0; i < Messages.Count; i++)
+						{
+							if (ReferenceEquals(Messages[i], placeholder))
+							{
+								Messages[i] = new Message(Role.Assistant, messageVM.MessageText);
+								break;
+							}
+						}
+					}
 				}
 			}
 			catch (Exception e)

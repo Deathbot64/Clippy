@@ -67,6 +67,30 @@ namespace Clippy.Services
             }
         }
 
+        private string ollamaEndpoint = (string)(Settings.Values["OllamaEndpoint"] ?? OllamaChatService.DefaultEndpoint);
+        public string OllamaEndpoint
+        {
+            get => ollamaEndpoint;
+            set
+            {
+                var trimmed = (value ?? "").Trim();
+                Settings.Values["OllamaEndpoint"] = trimmed;
+                SetProperty(ref ollamaEndpoint, trimmed);
+            }
+        }
+
+        private string ollamaModel = (string)(Settings.Values["OllamaModel"] ?? OllamaChatService.DefaultModel);
+        public string OllamaModel
+        {
+            get => ollamaModel;
+            set
+            {
+                var trimmed = (value ?? "").Trim();
+                Settings.Values["OllamaModel"] = trimmed;
+                SetProperty(ref ollamaModel, trimmed);
+            }
+        }
+
         private bool keyboardEnabled = (bool)(Settings.Values["KeyboardEnabled"] ?? true);
         public bool KeyboardEnabled
         {
